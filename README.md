@@ -12,7 +12,7 @@ Free to run: uses Groq's free AI tier. No sign-up for users, no database.
 
 | Screen | Features |
 |---|---|
-| **Tailor** | Paste resume (remembered on your device) and job posting, plus company, role and location |
+| **Tailor** | Starts empty. Paste your resume (remembered on your device) and a job posting, or try one of 3 example resumes and 3 example job postings (examples are never saved as yours) |
 | **Results** | **Before → after match score** · **Evidence map** (each requirement → the resume line that proves it: Proven / Related / Not claimed) · **Tailored lines**, each verified against its original · **Interview prep** tied to your real lines · **Cover letter** on demand · token meter |
 | **Tracker** | All saved applications · status (Saved → Applied → Interview → Offer / Rejected) · follow-up dates · cover letter any time · search, location and status filters · totals |
 
@@ -38,7 +38,7 @@ Results → Save to tracker → Cover letter on demand (1 more AI call)
 - The Reader must cite a real line number; any invalid line becomes "Not claimed".
 - "Related" is never treated as "Proven" (e.g. BigQuery does not prove Snowflake).
 - The Writer may use a job's term only for a requirement proven on that same line.
-- The truth check rejects new numbers, tools, names or unproven skills, and the result shows what was withheld and why.
+- The truth check rejects new numbers, tools, names, unproven skills, added outcomes ("reducing manual effort") and rewritten skills lists, and the result shows what was withheld and why.
 - Cover letters are checked too, and anything not in the resume is flagged before you send.
 
 ## Tech stack
@@ -80,11 +80,13 @@ app/page.js              Tailor, Results and Tracker screens
 app/api/tailor/          POST: Reader → score → Writer → truth check → score
 app/api/letter/          POST: cover letter on demand (checked against the resume)
 app/api/status/          GET: which AI provider is active (never shows keys)
+app/api/selftest/        GET: one real tailoring on the sample resume (checks the live AI)
 lib/agents.js            Reader and Writer prompts
 lib/score.js             match score (plain code)
 lib/truth.js             truth check (plain code)
 lib/groq.js, claude.js   AI providers; lib/llm.js picks one
 lib/demo.js              demo-mode sample
+lib/examples.js          example resumes and job postings (fictional)
 test/                    tests
 ```
 

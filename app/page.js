@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { SAMPLE_RESUME, SAMPLE_JOB } from '../lib/demo.js';
+import { SAMPLE_RESUME } from '../lib/demo.js';
+import { EXAMPLE_RESUMES, EXAMPLE_JOBS, isExampleResume } from '../lib/examples.js';
 
 const STATUSES = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected'];
 const STATUS_COLOR = { Saved: '#5B5F66', Applied: '#12355B', Interview: '#1E6B4A', Offer: '#B83A22', Rejected: '#8E9198' };
@@ -52,7 +53,8 @@ export default function Home() {
   const [mode, setMode] = useState(null);
 
   useEffect(() => {
-    setResume(load('tailorai.resume', ''));
+    const saved = load('tailorai.resume', '');
+    setResume(isExampleResume(saved) ? '' : saved);
     setApps(load('tailorai.apps', []));
     fetch('/api/status').then((r) => r.json()).then((j) => setMode(j.mode)).catch(() => {});
   }, []);
@@ -65,7 +67,7 @@ export default function Home() {
     setError('');
     if (resume.trim().length < 80) return setError('Paste your full resume first.');
     if (job.trim().length < 80) return setError('Paste the full job posting.');
-    save('tailorai.resume', resume);
+    if (!isExampleResume(resume)) save('tailorai.resume', resume);
     setBusy(true); setStep(0); setLetter(null); setSaved(false);
     const ticker = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1400);
     try {
@@ -128,7 +130,8 @@ export default function Home() {
 
       {view === 'tailor' && (
         <TailorView {...{ resume, setResume, job, setJob, company, setCompany, role, setRole, place, setPlace, error, busy, step, runTailor, mode }}
-          useSample={() => { setResume(SAMPLE_RESUME); setJob(SAMPLE_JOB); setCompany('Northwind Labs'); setRole('Analytics Engineer'); setPlace('Remote (US)'); }} />
+          pickResume={(id) => { const r = EXAMPLE_RESUMES.find((x) => x.id === id); if (r) setResume(r.text); }}
+          pickJob={(id) => { const j = EXAMPLE_JOBS.find((x) => x.id === id); if (j) { setJob(j.text); setCompany(j.company); setRole(j.role); setPlace(j.place); } }} />
       )}
       {view === 'results' && result && (
         <ResultsView {...{ result, letter, letterBusy, writeLetterNow, saveToTracker, saved, copy, copied }}
@@ -142,7 +145,7 @@ export default function Home() {
   );
 }
 
-function TailorView({ resume, setResume, job, setJob, company, setCompany, role, setRole, place, setPlace, error, busy, step, runTailor, mode, useSample }) {
+function TailorView({ resume, setResume, job, setJob, company, setCompany, role, setRole, place, setPlace, error, busy, step, runTailor, mode, pickResume, pickJob }) {
   const words = resume.trim() ? resume.trim().split(/\s+/).length : 0;
   return (
     <main className="wrap">
@@ -150,7 +153,7 @@ function TailorView({ resume, setResume, job, setJob, company, setCompany, role,
         <h1>Present your real experience in the language of the job.</h1>
         <p>Paste your resume and a job posting. TailorAI measures your fit, rewrites your strongest lines in the employer’s terms, and cites the original line for every change. It never adds experience you don’t have.</p>
       </div>
-      {mode === 'demo' && <p className="notice">Demo mode: no AI key is connected yet, so every run shows the same sample result. <button type="button" className="link" onClick={useSample}>Fill in the sample resume and job</button></p>}
+      {mode === 'demo' && <p className="notice">Demo mode: no AI key is connected yet, so every run shows the same sample result.</p>}
 
       {!busy && (
         <form onSubmit={runTailor} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -158,8 +161,12 @@ function TailorView({ resume, setResume, job, setJob, company, setCompany, role,
             <div className="field">
               <div className="field-head">
                 <label htmlFor="resume">Your resume</label>
-                <span className="small" style={{ color: words ? '#1E6B4A' : undefined }}>{words ? `${words} words · remembered on this device` : 'Plain text works best'}</span>
+                <span className="small" style={{ color: words && !isExampleResume(resume) ? '#1E6B4A' : undefined }}>{!words ? 'Plain text works best' : isExampleResume(resume) ? `${words} words · example, not saved` : `${words} words · remembered on this device`}</span>
               </div>
+              <select aria-label="Try an example resume" value="" onChange={(e) => pickResume(e.target.value)} style={{ minHeight: 36, fontSize: 14, color: '#4A4E55' }}>
+                <option value="">Try an example resume…</option>
+                {EXAMPLE_RESUMES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+              </select>
               <textarea id="resume" value={resume} onChange={(e) => setResume(e.target.value)} placeholder="Paste your resume text here" />
             </div>
             <div className="field">
@@ -167,6 +174,10 @@ function TailorView({ resume, setResume, job, setJob, company, setCompany, role,
                 <label htmlFor="job">Job posting</label>
                 <span className="small">From LinkedIn or the company’s site</span>
               </div>
+              <select aria-label="Try an example job posting" value="" onChange={(e) => pickJob(e.target.value)} style={{ minHeight: 36, fontSize: 14, color: '#4A4E55' }}>
+                <option value="">Try an example job posting…</option>
+                {EXAMPLE_JOBS.map((j) => <option key={j.id} value={j.id}>{j.label}</option>)}
+              </select>
               <textarea id="job" value={job} onChange={(e) => setJob(e.target.value)} placeholder="Paste the full job description here" style={{ minHeight: 220 }} />
               <div className="trio">
                 <input type="text" aria-label="Company" placeholder="Company" value={company} onChange={(e) => setCompany(e.target.value)} />

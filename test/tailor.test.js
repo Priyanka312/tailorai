@@ -67,6 +67,13 @@ function fakeClaude({ role }) {
   } });
 }
 
+test('truth check blocks added outcomes and rewritten skills lists (seen in a real model run)', () => {
+  const resumeText = SAMPLE_RESUME;
+  assert.equal(checkLine({ after: 'Automated weekly KPI reports using SQL and Python, reducing manual effort.', original: lineText(5), resumeText }).ok, false);
+  assert.equal(checkLine({ after: 'Leveraged SQL, Python, and BigQuery to develop analytical dashboards in Tableau.', original: lineText(7), resumeText }).ok, false);
+  assert.equal(checkLine({ after: 'Implemented nightly ETL pipelines to transfer claims data into the reporting warehouse.', original: lineText(3), resumeText, allowedTerms: ['ETL pipelines', 'ETL'] }).ok, true);
+});
+
 test('full pipeline: verified lines kept, dishonest line held back, scores computed in code', async () => {
   const r = await tailor({ resume: SAMPLE_RESUME, job: SAMPLE_JOB, company: 'Northwind Labs', role: 'Analytics Engineer' }, fakeClaude);
   assert.equal(r.usage.calls, 2);
