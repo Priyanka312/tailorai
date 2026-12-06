@@ -37,6 +37,7 @@ const SAMPLE_APPS = [
 export default function Home() {
   const [view, setView] = useState('tailor');
   const [resume, setResume] = useState('');
+  const [mine, setMine] = useState('');
   const [job, setJob] = useState('');
   const [company, setCompany] = useState('');
   const [role, setRole] = useState('');
@@ -53,8 +54,11 @@ export default function Home() {
   const [mode, setMode] = useState(null);
 
   useEffect(() => {
+    // Open with a made-up example so nobody's real resume shows on screen; a saved one is one click away.
     const saved = load('tailorai.resume', '');
-    setResume(isExampleResume(saved) ? '' : saved);
+    setMine(isExampleResume(saved) ? '' : saved);
+    setResume(EXAMPLE_RESUMES[0].text);
+    const ej = EXAMPLE_JOBS[0]; setJob(ej.text); setCompany(ej.company); setRole(ej.role); setPlace(ej.place);
     setApps(load('tailorai.apps', []));
     fetch('/api/status').then((r) => r.json()).then((j) => setMode(j.mode)).catch(() => {});
   }, []);
@@ -130,7 +134,8 @@ export default function Home() {
 
       {view === 'tailor' && (
         <TailorView {...{ resume, setResume, job, setJob, company, setCompany, role, setRole, place, setPlace, error, busy, step, runTailor, mode }}
-          pickResume={(id) => { const r = EXAMPLE_RESUMES.find((x) => x.id === id); if (r) setResume(r.text); }}
+          mine={mine}
+          pickResume={(id) => { if (id === '__mine') return setResume(mine); const r = EXAMPLE_RESUMES.find((x) => x.id === id); if (r) setResume(r.text); }}
           pickJob={(id) => { const j = EXAMPLE_JOBS.find((x) => x.id === id); if (j) { setJob(j.text); setCompany(j.company); setRole(j.role); setPlace(j.place); } }} />
       )}
       {view === 'results' && result && (
@@ -145,7 +150,7 @@ export default function Home() {
   );
 }
 
-function TailorView({ resume, setResume, job, setJob, company, setCompany, role, setRole, place, setPlace, error, busy, step, runTailor, mode, pickResume, pickJob }) {
+function TailorView({ resume, setResume, job, setJob, company, setCompany, role, setRole, place, setPlace, error, busy, step, runTailor, mode, pickResume, pickJob, mine }) {
   const words = resume.trim() ? resume.trim().split(/\s+/).length : 0;
   return (
     <main className="wrap">
@@ -165,6 +170,7 @@ function TailorView({ resume, setResume, job, setJob, company, setCompany, role,
               </div>
               <select aria-label="Try an example resume" value="" onChange={(e) => pickResume(e.target.value)} style={{ minHeight: 36, fontSize: 14, color: '#4A4E55' }}>
                 <option value="">Try an example resume…</option>
+                {mine && <option value="__mine">My saved resume (this device)</option>}
                 {EXAMPLE_RESUMES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
               </select>
               <textarea id="resume" value={resume} onChange={(e) => setResume(e.target.value)} placeholder="Paste your resume text here" />
