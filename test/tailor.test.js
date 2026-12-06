@@ -71,6 +71,9 @@ test('truth check blocks added outcomes and rewritten skills lists (seen in a re
   const resumeText = SAMPLE_RESUME;
   assert.equal(checkLine({ after: 'Automated weekly KPI reports using SQL and Python, reducing manual effort.', original: lineText(5), resumeText }).ok, false);
   assert.equal(checkLine({ after: 'Leveraged SQL, Python, and BigQuery to develop analytical dashboards in Tableau.', original: lineText(7), resumeText }).ok, false);
+  assert.equal(checkLine({ after: 'Automated weekly KPI reports using SQL, enhancing data delivery.', original: lineText(5), resumeText }).ok, false);
+  assert.equal(checkLine({ after: 'Delivered monthly cost reports to finance leadership, facilitating stakeholder communication.', original: lineText(4), resumeText, allowedTerms: ['stakeholder communication'] }).ok, true);
+  assert.equal(checkLine({ after: 'Engineered nightly ETL pipelines to transfer claims data into the reporting warehouse.', original: lineText(3), resumeText, allowedTerms: ['ETL pipelines', 'ETL'] }).ok, true);
   assert.equal(checkLine({ after: 'Implemented nightly ETL pipelines to transfer claims data into the reporting warehouse.', original: lineText(3), resumeText, allowedTerms: ['ETL pipelines', 'ETL'] }).ok, true);
 });
 
